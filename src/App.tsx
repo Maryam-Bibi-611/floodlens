@@ -7,6 +7,8 @@ import { InteractiveFloodMap } from './components/map/InteractiveFloodMap';
 import { ReportWaterloggingForm } from './components/report/ReportWaterloggingForm';
 import { ReportsDirectory } from './components/reports/ReportsDirectory';
 import { AiWaterloggingAnalyzer } from './components/ai/AiWaterloggingAnalyzer';
+import { AiAssistant } from './components/ai/AiAssistant';
+import { computeCityRiskSummary } from './services/riskAssessment';
 import { AlertsCenter } from './components/alerts/AlertsCenter';
 import { Esp32SensorDashboard } from './components/sensors/Esp32SensorDashboard';
 import { ProfileView } from './components/profile/ProfileView';
@@ -1039,7 +1041,15 @@ export default function App() {
     (notification) => !notification.isRead
   ).length;
 
-  return (
+    const assistantCitySummary = computeCityRiskSummary({
+    cityId: selectedLocation,
+    reports,
+    alerts,
+    sensors,
+  });
+
+  return ( 
+    <>
     <AppShell
       activeView={activeView}
       onNavigate={handleNavigate}
@@ -1213,5 +1223,15 @@ export default function App() {
         />
       )}
     </AppShell>
+
+    <AiAssistant
+        cityName={assistantCitySummary.cityName}
+        cityRiskScore={assistantCitySummary.riskScore}
+        cityRiskCategory={assistantCitySummary.riskTier}
+        activeAlerts={alerts.filter((a) => a.cityId === selectedLocation)}
+        recentReports={reports.filter((r) => r.cityId === selectedLocation)}
+      />
+    </>
+    
   );
 }
